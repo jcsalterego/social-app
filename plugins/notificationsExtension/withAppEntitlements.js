@@ -3,7 +3,7 @@ const {withEntitlementsPlist} = require('expo/config-plugins')
 const withAppEntitlements = config => {
   return withEntitlementsPlist(config, async config => {
     config.modResults['com.apple.security.application-groups'] = [
-      `group.app.bsky`,
+      process.env.APP_GROUP_IDENTIFIER ?? 'group.app.bsky',
     ]
     return config
   })

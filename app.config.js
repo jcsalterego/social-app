@@ -23,6 +23,8 @@ module.exports = function (_config) {
   const IS_PRODUCTION = process.env.EXPO_PUBLIC_ENV === 'production'
   const IS_E2E = process.env.EXPO_PUBLIC_ENV === 'e2e'
   const IS_DEV = !IS_TESTFLIGHT && !IS_PRODUCTION
+  const APP_GROUP_IDENTIFIER =
+    process.env.APP_GROUP_IDENTIFIER ?? 'group.app.bsky'
 
   const ASSOCIATED_DOMAINS = [
     'applinks:bsky.app',
@@ -152,7 +154,7 @@ module.exports = function (_config) {
         entitlements: {
           'com.apple.developer.kernel.increased-memory-limit': true,
           'com.apple.developer.kernel.extended-virtual-addressing': true,
-          'com.apple.security.application-groups': ['group.app.bsky'],
+          'com.apple.security.application-groups': [APP_GROUP_IDENTIFIER],
           'com.apple.developer.usernotifications.communication': true,
           // 'com.apple.developer.device-information.user-assigned-device-name': true,
           'com.apple.developer.declared-age-range': true,
@@ -320,8 +322,10 @@ module.exports = function (_config) {
         [
           'expo-widgets',
           {
-            bundleIdentifier: 'xyz.blueskyweb.app.BlueskyWidgets',
-            groupIdentifier: 'group.app.bsky',
+            bundleIdentifier:
+              process.env.IOS_WIDGET_BUNDLE_IDENTIFIER ??
+              `${process.env.IOS_BUNDLE_IDENTIFIER ?? 'xyz.blueskyweb.app'}.BlueskyWidgets`,
+            groupIdentifier: APP_GROUP_IDENTIFIER,
             enableAndroid: true,
             widgets: [
               {
@@ -610,7 +614,7 @@ module.exports = function (_config) {
                     bundleIdentifier: 'xyz.blueskyweb.app.Share-with-Bluesky',
                     entitlements: {
                       'com.apple.security.application-groups': [
-                        'group.app.bsky',
+                        APP_GROUP_IDENTIFIER,
                       ],
                     },
                   },
@@ -619,7 +623,7 @@ module.exports = function (_config) {
                     bundleIdentifier: 'xyz.blueskyweb.app.BlueskyNSE',
                     entitlements: {
                       'com.apple.security.application-groups': [
-                        'group.app.bsky',
+                        APP_GROUP_IDENTIFIER,
                       ],
                     },
                   },
@@ -629,7 +633,7 @@ module.exports = function (_config) {
                     parentBundleIdentifier: 'xyz.blueskyweb.app',
                     entitlements: {
                       'com.apple.security.application-groups': [
-                        'group.app.bsky',
+                        APP_GROUP_IDENTIFIER,
                       ],
                       'com.apple.developer.parent-application-identifiers': [
                         '$(AppIdentifierPrefix)xyz.blueskyweb.app',
