@@ -1,5 +1,6 @@
 import * as AppLink from './src/AppLink'
 import * as InstagramStory from './src/InstagramStory'
+import * as KeyboardShortcuts from './src/KeyboardShortcuts'
 import * as PlatformInfo from './src/PlatformInfo'
 import {AudioCategory} from './src/PlatformInfo/types'
 import * as Referrer from './src/Referrer'
@@ -12,6 +13,7 @@ export {
   AppLink,
   AudioCategory,
   InstagramStory,
+  KeyboardShortcuts,
   PlatformInfo,
   Referrer,
   Share,
