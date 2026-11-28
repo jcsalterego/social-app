@@ -271,6 +271,7 @@ module.exports = function (_config) {
         checkAutomatically: 'NEVER',
       },
       plugins: [
+        './plugins/withDevLauncherBuildPhase.js',
         [
           'expo-dev-client',
           {
