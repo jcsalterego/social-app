@@ -158,6 +158,7 @@ import {
 } from './drafts/state/queries'
 import {type DraftSummary} from './drafts/state/schema'
 import {revokeAllMediaUrls} from './drafts/state/storage'
+import * as KeyboardShortcuts from './keyboardShortcuts'
 import {PostLanguageSelect} from './select-language/PostLanguageSelect'
 import {
   type AssetType,
@@ -267,6 +268,11 @@ export const ComposePost = ({
 }: Props & {
   cancelRef?: React.RefObject<CancelRef | null>
 }) => {
+  useEffect(() => {
+    KeyboardShortcuts.setPublishShortcutEnabled(true)
+    return () => KeyboardShortcuts.setPublishShortcutEnabled(false)
+  }, [])
+
   const {currentAccount} = useSession()
   const t = useTheme()
   const ax = useAnalytics()

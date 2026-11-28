@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useEffect,
   useImperativeHandle,
   useMemo,
   useRef,
@@ -29,6 +30,7 @@ import {normalizeTextStyles} from '#/alf/typography'
 import {IS_ANDROID} from '#/env'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
+import {addPublishShortcutListener} from '../keyboardShortcuts'
 import {Autocomplete} from './mobile/Autocomplete'
 import {type TextInputProps} from './TextInput.types'
 
@@ -43,6 +45,8 @@ export function TextInput({
   placeholder,
   hasRightPadding,
   setRichText,
+  isActive,
+  onPressPublish,
   onPhotoPasted,
   onNewLink,
   onError,
@@ -55,6 +59,14 @@ export function TextInput({
   const theme = useTheme()
   const [autocompletePrefix, setAutocompletePrefix] = useState('')
   const prevLength = useRef(richtext.length)
+
+  useEffect(() => {
+    if (!isActive) return
+    const subscription = addPublishShortcutListener(() => {
+      onPressPublish(richtext)
+    })
+    return () => subscription.remove()
+  }, [isActive, onPressPublish, richtext])
 
   useImperativeHandle(ref, () => ({
     focus: () => textInput.current?.focus(),
