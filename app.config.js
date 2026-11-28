@@ -23,6 +23,14 @@ module.exports = function (_config) {
   const IS_PRODUCTION = process.env.EXPO_PUBLIC_ENV === 'production'
   const IS_E2E = process.env.EXPO_PUBLIC_ENV === 'e2e'
   const IS_DEV = !IS_TESTFLIGHT && !IS_PRODUCTION
+  const IOS_BUNDLE_IDENTIFIER =
+    process.env.IOS_BUNDLE_IDENTIFIER ?? 'xyz.blueskyweb.app'
+  const IOS_SHARE_EXTENSION_BUNDLE_IDENTIFIER =
+    process.env.IOS_SHARE_EXTENSION_BUNDLE_IDENTIFIER ??
+    `${IOS_BUNDLE_IDENTIFIER}.Share-with-Bluesky`
+  const IOS_NSE_BUNDLE_IDENTIFIER =
+    process.env.IOS_NSE_BUNDLE_IDENTIFIER ??
+    `${IOS_BUNDLE_IDENTIFIER}.BlueskyNSE`
   const APP_GROUP_IDENTIFIER =
     process.env.APP_GROUP_IDENTIFIER ?? 'group.app.bsky'
 
@@ -77,7 +85,7 @@ module.exports = function (_config) {
       primaryColor: '#006AFF',
       ios: {
         supportsTablet: true,
-        bundleIdentifier: 'xyz.blueskyweb.app',
+        bundleIdentifier: IOS_BUNDLE_IDENTIFIER,
         appleTeamId: process.env.EXPO_APPLE_TEAM_ID,
         config: {
           usesNonExemptEncryption: false,
@@ -324,7 +332,7 @@ module.exports = function (_config) {
           {
             bundleIdentifier:
               process.env.IOS_WIDGET_BUNDLE_IDENTIFIER ??
-              `${process.env.IOS_BUNDLE_IDENTIFIER ?? 'xyz.blueskyweb.app'}.BlueskyWidgets`,
+              `${IOS_BUNDLE_IDENTIFIER}.BlueskyWidgets`,
             groupIdentifier: APP_GROUP_IDENTIFIER,
             enableAndroid: true,
             widgets: [
@@ -611,7 +619,7 @@ module.exports = function (_config) {
                 appExtensions: [
                   {
                     targetName: 'Share-with-Bluesky',
-                    bundleIdentifier: 'xyz.blueskyweb.app.Share-with-Bluesky',
+                    bundleIdentifier: IOS_SHARE_EXTENSION_BUNDLE_IDENTIFIER,
                     entitlements: {
                       'com.apple.security.application-groups': [
                         APP_GROUP_IDENTIFIER,
@@ -620,7 +628,7 @@ module.exports = function (_config) {
                   },
                   {
                     targetName: 'BlueskyNSE',
-                    bundleIdentifier: 'xyz.blueskyweb.app.BlueskyNSE',
+                    bundleIdentifier: IOS_NSE_BUNDLE_IDENTIFIER,
                     entitlements: {
                       'com.apple.security.application-groups': [
                         APP_GROUP_IDENTIFIER,
@@ -629,14 +637,14 @@ module.exports = function (_config) {
                   },
                   {
                     targetName: 'BlueskyClip',
-                    bundleIdentifier: 'xyz.blueskyweb.app.AppClip',
-                    parentBundleIdentifier: 'xyz.blueskyweb.app',
+                    bundleIdentifier: `${IOS_BUNDLE_IDENTIFIER}.AppClip`,
+                    parentBundleIdentifier: IOS_BUNDLE_IDENTIFIER,
                     entitlements: {
                       'com.apple.security.application-groups': [
                         APP_GROUP_IDENTIFIER,
                       ],
                       'com.apple.developer.parent-application-identifiers': [
-                        '$(AppIdentifierPrefix)xyz.blueskyweb.app',
+                        `$(AppIdentifierPrefix)${IOS_BUNDLE_IDENTIFIER}`,
                       ],
                       'com.apple.developer.associated-domains':
                         ASSOCIATED_DOMAINS,
