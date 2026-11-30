@@ -1,10 +1,14 @@
 import {requireNativeModule} from 'expo-modules-core'
 
 type NativeKeyboardShortcuts = {
-  addListener: (
-    eventName: 'onPublishShortcut',
-    listener: () => void,
-  ) => {remove: () => void}
+  addListener: {
+    (eventName: 'onPublishShortcut', listener: () => void): {remove: () => void}
+    (
+      eventName: 'onGlobalShortcut',
+      listener: (event: {key: string}) => void,
+    ): {remove: () => void}
+  }
+  setGlobalShortcutsEnabled: (enabled: boolean) => void
   setPublishShortcutEnabled: (enabled: boolean) => void
 }
 
@@ -18,4 +22,14 @@ export function addPublishShortcutListener(listener: () => void) {
 
 export function setPublishShortcutEnabled(enabled: boolean) {
   nativeModule.setPublishShortcutEnabled(enabled)
+}
+
+export function addGlobalShortcutListener(
+  listener: (event: {key: string}) => void,
+) {
+  return nativeModule.addListener('onGlobalShortcut', listener)
+}
+
+export function setGlobalShortcutsEnabled(enabled: boolean) {
+  nativeModule.setGlobalShortcutsEnabled(enabled)
 }

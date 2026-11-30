@@ -6,6 +6,23 @@
 NSNotificationName const ComposePublishShortcutNotification = @"ComposePublishShortcutNotification";
 
 static BOOL publishShortcutEnabled = NO;
+static BOOL globalShortcutsEnabled = NO;
+
+static UIViewController *ComposeRootViewController(void)
+{
+  for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
+    if (![scene isKindOfClass:UIWindowScene.class] ||
+        scene.activationState != UISceneActivationStateForegroundActive) {
+      continue;
+    }
+    for (UIWindow *window in ((UIWindowScene *)scene).windows) {
+      if (window.isKeyWindow) {
+        return window.rootViewController;
+      }
+    }
+  }
+  return nil;
+}
 
 static NSArray<UIKeyCommand *> *ComposeTextViewKeyCommands(id self, SEL selector)
 {
@@ -39,6 +56,47 @@ static void ComposeTextViewPublishShortcut(id self, SEL selector, UIKeyCommand *
   }
 }
 
+static NSArray<UIKeyCommand *> *ComposeRootKeyCommands(id self, SEL selector)
+{
+  Class rootClass = object_getClass(self);
+  Class superclass = class_getSuperclass(rootClass);
+  Method superclassMethod = class_getInstanceMethod(superclass, selector);
+  NSArray<UIKeyCommand *> *commands = nil;
+  if (superclassMethod) {
+    IMP implementation = method_getImplementation(superclassMethod);
+    commands = ((id (*)(id, SEL))implementation)(self, selector);
+  }
+
+  if (!globalShortcutsEnabled) {
+    return commands ?: @[];
+  }
+
+  UIKeyCommand *composeCommand = [UIKeyCommand keyCommandWithInput:@"n"
+                                                   modifierFlags:0
+                                                          action:@selector(bsky_handleGlobalShortcut:)];
+  UIKeyCommand *searchCommand = [UIKeyCommand keyCommandWithInput:@"/"
+                                                  modifierFlags:0
+                                                         action:@selector(bsky_handleGlobalShortcut:)];
+  return [[commands ?: @[] arrayByAddingObject:composeCommand] arrayByAddingObject:searchCommand];
+}
+
+static BOOL ComposeRootCanBecomeFirstResponder(id self, SEL selector)
+{
+  (void)self;
+  (void)selector;
+  return YES;
+}
+
+static void ComposeRootGlobalShortcut(id self, SEL selector, UIKeyCommand *command)
+{
+  (void)self;
+  (void)selector;
+  if (globalShortcutsEnabled) {
+    [[NSNotificationCenter defaultCenter] postNotificationName:@"GlobalKeyboardShortcutNotification"
+                                                        object:command.input];
+  }
+}
+
 @implementation ComposeKeyboardShortcut
 
 + (void)installOnTextView
@@ -68,6 +126,38 @@ static void ComposeTextViewPublishShortcut(id self, SEL selector, UIKeyCommand *
 {
   [self installOnTextView];
   publishShortcutEnabled = enabled;
+}
+
++ (void)setGlobalShortcutsEnabled:(BOOL)enabled
+{
+  globalShortcutsEnabled = enabled;
+  UIViewController *rootViewController = ComposeRootViewController();
+  if (!rootViewController) {
+    return;
+  }
+
+  Class rootClass = object_getClass(rootViewController);
+  SEL keyCommandsSelector = @selector(keyCommands);
+  Method existingMethod = class_getInstanceMethod(rootClass, keyCommandsSelector);
+  if (existingMethod &&
+      class_getMethodImplementation(rootClass, keyCommandsSelector) != (IMP)ComposeRootKeyCommands) {
+    class_addMethod(rootClass,
+                    keyCommandsSelector,
+                    (IMP)ComposeRootKeyCommands,
+                    method_getTypeEncoding(existingMethod));
+  }
+  class_addMethod(rootClass,
+                  @selector(canBecomeFirstResponder),
+                  (IMP)ComposeRootCanBecomeFirstResponder,
+                  "B@:");
+  class_addMethod(rootClass,
+                  @selector(bsky_handleGlobalShortcut:),
+                  (IMP)ComposeRootGlobalShortcut,
+                  "v@:@");
+
+  if (enabled) {
+    [rootViewController becomeFirstResponder];
+  }
 }
 
 @end

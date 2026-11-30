@@ -6,6 +6,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 + (void)installOnTextView;
 + (void)setPublishShortcutEnabled:(BOOL)enabled;
++ (void)setGlobalShortcutsEnabled:(BOOL)enabled;
 
 @end
 
