@@ -15,6 +15,7 @@ import {BackgroundNotificationPreferencesProvider} from '@bsky.app/expo-backgrou
 import {useLingui} from '@lingui/react/macro'
 
 import {Provider as HideBottomBarBorderProvider} from '#/lib/hooks/useHideBottomBarBorder'
+import {Provider as HotkeysProvider} from '#/lib/hotkeys'
 import {QueryProvider} from '#/lib/react-query'
 import {ThemeProvider} from '#/lib/ThemeContext'
 import {Provider as TranslateOnDeviceProvider} from '#/lib/translation'
@@ -174,16 +175,18 @@ function InnerApp() {
                                                     <ServiceAccountManager>
                                                       <TrendingTopicsWidgetSync />
                                                       <EmailVerificationProvider>
-                                                        <HideBottomBarBorderProvider>
-                                                          <GlobalGestureEventsProvider>
-                                                            <IntentDialogProvider>
-                                                              <TranslateOnDeviceProvider>
-                                                                <TestCtrls />
-                                                                <Shell />
-                                                              </TranslateOnDeviceProvider>
-                                                            </IntentDialogProvider>
-                                                          </GlobalGestureEventsProvider>
-                                                        </HideBottomBarBorderProvider>
+                                                        <HotkeysProvider>
+                                                          <HideBottomBarBorderProvider>
+                                                            <GlobalGestureEventsProvider>
+                                                              <IntentDialogProvider>
+                                                                <TranslateOnDeviceProvider>
+                                                                  <TestCtrls />
+                                                                  <Shell />
+                                                                </TranslateOnDeviceProvider>
+                                                              </IntentDialogProvider>
+                                                            </GlobalGestureEventsProvider>
+                                                          </HideBottomBarBorderProvider>
+                                                        </HotkeysProvider>
                                                       </EmailVerificationProvider>
                                                     </ServiceAccountManager>
                                                   </ProgressGuideProvider>
